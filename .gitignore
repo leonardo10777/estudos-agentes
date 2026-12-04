@@ -5,3 +5,6 @@ __pycache__/
 *.db
 *.jsonl
 .venv-crew/
+.venv-rag/
+chroma_db/
+resultados_*.csv

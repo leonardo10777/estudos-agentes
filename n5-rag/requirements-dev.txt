@@ -1,0 +1,6 @@
+-r requirements.txt
+rank-bm25==0.2.2
+fastapi==0.165.1
+uvicorn==0.55.0
+requests==2.34.2
+mcp[cli]>=1.30,<2
