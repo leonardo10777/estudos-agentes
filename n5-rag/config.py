@@ -13,3 +13,5 @@ EMBED_MODELO = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 COLECAO = "metricas"
 TOP_K = 5
 DISTANCIA_MAX = None    # medido na sessão 38: nenhum corte separa "tem resposta" de "não tem" (pergunta legítima a 0.534; sem resposta a 0.523 e 0.565)
+MODO_BUSCA = "hibrida"     # "semantica" ou "hibrida"
+PESO_BM25 = 2.0            # peso do BM25 na busca híbrida (RRF)

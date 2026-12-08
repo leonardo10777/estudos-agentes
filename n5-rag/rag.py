@@ -4,7 +4,8 @@ from dotenv import load_dotenv
 from pydantic import BaseModel
 
 import base
-from config import DISTANCIA_MAX, MODELO, PRECO_ENTRADA, PRECO_SAIDA, TOP_K
+from busca_hibrida import BuscaHibrida
+from config import DISTANCIA_MAX, MODELO, MODO_BUSCA, PESO_BM25, PRECO_ENTRADA, PRECO_SAIDA, TOP_K
 
 load_dotenv()
 client = anthropic.Anthropic(max_retries=4, timeout=60)
@@ -21,6 +22,8 @@ SISTEMA = (
     "Nunca use conhecimento de fora dos trechos e nunca invente números."
 )
 
+_hibrida = None   # o índice BM25 é montado uma vez só e reaproveitado
+
 
 class Resposta(BaseModel):
     tem_resposta: bool
@@ -33,9 +36,22 @@ def montar_contexto(trechos):
     return "\n".join(f'<trecho id="{t["id"]}">\n{t["texto"]}\n</trecho>' for t in trechos)
 
 
-def responder(pergunta, k=TOP_K, distancia_max=DISTANCIA_MAX, colecao=None):
-    trechos = base.buscar(pergunta, k, colecao)
-    if distancia_max is not None:
+def buscar_trechos(pergunta, k, modo, colecao):
+    """semantica = só embedding (Chroma); hibrida = embedding + BM25 combinados por RRF."""
+    global _hibrida
+    if modo == "semantica":
+        return base.buscar(pergunta, k, colecao)
+    if modo == "hibrida":
+        if _hibrida is None:
+            _hibrida = BuscaHibrida(colecao)
+        return _hibrida.hibrida(pergunta, k, peso_bm25=PESO_BM25)
+    raise ValueError(f"modo de busca desconhecido: {modo}")
+
+
+def responder(pergunta, k=TOP_K, distancia_max=DISTANCIA_MAX, colecao=None, modo=MODO_BUSCA):
+    trechos = buscar_trechos(pergunta, k, modo, colecao)
+    # o corte por distância só existe na busca semântica (chunks vindos do BM25 não têm distância)
+    if distancia_max is not None and modo == "semantica":
         trechos = [t for t in trechos if t["distancia"] <= distancia_max]
 
     if not trechos:    # nada perto o bastante: nem chama o modelo (custo zero)
