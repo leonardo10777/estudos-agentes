@@ -11,5 +11,5 @@ PRECO_SAIDA = 0.50 / 1_000_000
 
 EMBED_MODELO = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 COLECAO = "metricas"
-TOP_K = 3
-DISTANCIA_MAX = None    # sem corte por enquanto; na sessão 38 você mede e define
+TOP_K = 5
+DISTANCIA_MAX = None    # medido na sessão 38: nenhum corte separa "tem resposta" de "não tem" (pergunta legítima a 0.534; sem resposta a 0.523 e 0.565)
