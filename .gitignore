@@ -8,3 +8,4 @@ __pycache__/
 .venv-rag/
 chroma_db/
 resultados_*.csv
+secrets.toml
